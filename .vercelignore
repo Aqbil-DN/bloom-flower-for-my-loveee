@@ -1,0 +1,3 @@
+# hanya untuk komputer sendiri; tanpa ini Vercel mengira proyeknya aplikasi Node
+server.js
+tools/

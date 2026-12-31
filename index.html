@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Your Own Garden</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="maker">
+  <form id="f">
+    <div class="mini-env" id="env"></div>
+    <h1>Start your own garden</h1>
+    <fieldset>
+      <legend>Gift</legend>
+      <label class="pick"><input type="radio" name="kind" value="bouquet" checked>Rose bouquet</label>
+      <label class="pick"><input type="radio" name="kind" value="mixtape">Mixtape</label>
+    </fieldset>
+    <label class="f"><span>To</span><input type="text" name="to" maxlength="40" required></label>
+    <label class="f"><span>From</span><input type="text" name="from" maxlength="40" required></label>
+    <label class="f"><span>Message</span><textarea name="msg" rows="4" maxlength="600"></textarea></label>
+    <div class="acts"><button type="submit">Open gift</button><button type="button" id="copy">Copy link</button></div>
+  </form>
+</main>
+<script src="config.js"></script>
+<script src="assets/bloom.js"></script>
+<script>
+  const f = document.getElementById('f');
+  document.getElementById('env').innerHTML = envelopeSVG(false);
+  const link = () => {
+    const v = new FormData(f), h = new URLSearchParams();
+    for (const k of ['to', 'from', 'msg']) if (v.get(k).trim()) h.set(k, v.get(k).trim());
+    return new URL(`${v.get('kind')}.html#${h}`, location.href).href;
+  };
+  f.onsubmit = (e) => { e.preventDefault(); location.href = link(); };
+  document.getElementById('copy').onclick = () => f.reportValidity() && shareLink(link(), 'A gift for you');
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# surat, foto, dan keterangan asli: jangan pernah di-push
+rahasia/
+.claude/settings.local.json
+node_modules/

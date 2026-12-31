@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Bouquet for You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=DM+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bouquet-page">
+<canvas id="backdrop" class="backdrop" aria-hidden="true"></canvas>
+<main class="page garden">
+  <h1 id="title"></h1>
+  <div id="bouquet" class="hero-bouquet" role="img" aria-label="Red roses wrapped in kraft paper with a teal ribbon"></div>
+  <p class="caps">Scroll to explore<br><span class="arrow">↓</span></p>
+  <p class="caps in-this">In this bouquet</p>
+  <div class="flower-row"><span id="mini"></span><div><strong id="fname"></strong><em id="fmean"></em></div></div>
+  <section class="postcard-wrap">
+    <svg class="clip" viewBox="0 0 34 84" aria-hidden="true"><path d="M8 20 V60 a9 9 0 0 0 18 0 V16 a11 11 0 0 0 -22 0 V64 M13 24 V58 a4 4 0 0 0 8 0 V26" fill="none" stroke="#a59678" stroke-width="3" stroke-linecap="round"/></svg>
+    <div class="postcard">
+      <p class="line"><span>To:</span><b id="to"></b></p>
+      <p class="line"><span>From:</span><b id="from"></b></p>
+      <p class="msg" id="msg"></p>
+      <div class="stamp"><div id="stamp"></div><small>Flowers</small></div>
+    </div>
+  </section>
+  <p class="blooms">This bouquet blooms for <b id="days"></b> more</p>
+  <button class="share" id="share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 13v7h16v-7"/></svg>Share This Gift</button>
+  <a class="garden-btn" href="index.html"><svg viewBox="-12 -12 24 24" width="18" height="18" fill="#2f6b4c" aria-hidden="true"><circle cy="-5.5" r="4.4"/><circle cy="5.5" r="4.4"/><circle cx="-5.5" r="4.4"/><circle cx="5.5" r="4.4"/></svg>Start Your Own Garden</a>
+</main>
+<script src="config.js"></script>
+<script src="assets/flowers.js"></script>
+<script src="assets/bloom.js"></script>
+<script src="assets/bouquet.js"></script>
+</body>
+</html>

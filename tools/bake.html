@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Bake</title>
+<body style="margin:0"><script src="room.js"></script><script src="envelope.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&display=swap">
+<script>
+/* Melukis kamar + mengubah PNG hasil render.js menjadi WebP. ?save untuk menyimpan lewat server sementara di port 5299 */
+(async () => {
+  const cv = paintRoom(2400, 1356);
+  cv.style.cssText = 'width:100vw;display:block';
+  document.body.prepend(cv);
+  await document.fonts.load('500 33px "Dancing Script"');
+  const envs = [paintEnvelope(false), paintEnvelope(true)];
+  envs.forEach((e) => { e.style.cssText = 'width:640px;background:#f0e7d4'; document.body.append(e); });
+  if (!location.search.includes('save')) return (document.title = 'done');
+  const post = (name, c, type, q) => new Promise((f) => c.toBlob((b) => fetch('http://localhost:5299/' + name, { method: 'POST', body: new Blob([b]) }).then(f), type, q));
+  await post('room.jpg', cv, 'image/jpeg', 0.88);
+  await post('envclosed.webp', envs[0], 'image/webp', 0.92);
+  await post('envopen.webp', envs[1], 'image/webp', 0.92);
+  const names = 'rose1 rose2 rose3 bigpink white1 white2 red lily1 lily2 magnolia plum1 plum2 hyd1 hyd2 bouquet patch sprig bow'.split(' ');
+  for (const n of names) {
+    const i = new Image();
+    i.crossOrigin = 'anonymous';
+    i.src = `http://localhost:5299/${n}.png?${Date.now()}`;
+    await i.decode();
+    const c = document.createElement('canvas');
+    c.width = i.width;
+    c.height = i.height;
+    c.getContext('2d').drawImage(i, 0, 0);
+    await post(n + '.webp', c, 'image/webp', 0.9);
+  }
+  document.title = 'done';
+})();
+</script>
