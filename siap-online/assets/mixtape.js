@@ -231,7 +231,7 @@
     a.target = '_blank';
     a.rel = 'noopener';
     a.setAttribute('aria-label', `Open ${t.title} by ${t.artist} on ${t.source === 'youtube' ? 'YouTube' : 'Spotify'}`);
-    a.innerHTML = `<span class="fr-pic">${d.solo || !t.photo ? '<img src="assets/img/rose1.webp" alt=""><img src="assets/img/magnolia.webp" alt="">' : `<img class="real" src="${t.photo}" alt="">`}</span><span class="fr-cap"><span><b></b><small></small></span><em>${PLAY}listen</em></span>${Stickers.on(themeOf(i))}`;
+    a.innerHTML = `<span class="fr-pic">${d.solo || !t.photo ? '<img src="assets/img/rose1.webp" alt=""><img src="assets/img/magnolia.webp" alt="">' : `<img class="real" src="${t.photo}" alt="">`}</span><span class="fr-cap"><span><b></b><small></small></span><em>${PLAY}listen</em></span>${Stickers.on(themeOf(i))}<span class="notes" aria-hidden="true"><i style="--x:22%;--w:0s">♪</i><i style="--x:52%;--w:-.9s">♫</i><i style="--x:78%;--w:-1.7s">♪</i></span>`;
     a.querySelector('b').textContent = t.title;
     a.querySelector('small').textContent = t.artist;
     a.addEventListener('click', () => { if (current >= 0 && playing) toggle(current); });
