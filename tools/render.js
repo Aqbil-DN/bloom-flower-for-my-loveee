@@ -356,6 +356,10 @@ const FLOWER = {
     for (let i = 0; i < n; i++) petal(sc, r, { L: 0.8 + r() * 0.08, W: 0.125, t0: 74, t1: 85, curl: 10, cup: 0.7, r0: 0.16, z0: i % 2 ? 0.02 : 0, az: (i / n) * TAU + (r() - 0.5) * 0.07, tip: 0.13, cols, dark, lip: 0.08, nu: 12, base: 0.45 });
     for (let i = 0; i < 170; i++) { const t = i / 170, a = i * GOLD, q = 0.22 * Math.sqrt(t); sc.ball([Math.cos(a) * q, Math.sin(a) * q, 0.09 - t * 0.05], 0.018, ...eye); }
   },
+  sakura(sc, r, { cols, dark }) {
+    for (let i = 0; i < 5; i++) petal(sc, r, { L: 0.98, W: 0.43, t0: 62, t1: 82, curl: 12, cup: 0.9, r0: 0.04, z0: i % 2 ? 0.02 : 0, az: (i / 5) * TAU + (r() - 0.5) * 0.08, tip: 0.24, notch: 0.13, cols, dark, lip: 0.2, lipW: 9, base: 0.2, wide: 0.66, mid: 0.4, ruf: 0.08 });
+    stamens(sc, r, { n: 20, len: 0.4, t: 44, stem: C('#f6c9d2', '#b8546f'), tip: C('#f0c04c', '#9a5f12'), size: 0.022 });
+  },
   leaf(sc, r, { cols = C('#5c7f4a', '#7b9b5c', '#a3b97a'), dark = hex('#2f4a2c') } = {}) {
     petal(sc, r, { L: 1.7, W: 0.36, t0: 78, t1: 92, r0: -0.85, cup: 0.7, point: 0.95, tip: 0, cols, dark, stripe: hex('#c5d19c'), lip: 0.06, base: 0.1, wide: 0.42, rib: 1.2 });
   }
@@ -376,6 +380,14 @@ const SETS = {
   plum2: ['plumeria', { cols: C('#f9cfa0', '#f0a096', '#ea828e'), dark: hex('#c9525f') }, 34],
   hyd1: ['hydrangea', { cols: C('#d97c86', '#ec9da0', '#f7c1ba'), dark: hex('#a8506a') }, 20],
   hyd2: ['hydrangea', { cols: C('#bb6c8c', '#d98fa4', '#efb5bd'), dark: hex('#7f4a76') }, 30],
+  /* variasi bunga pembuka dan surat */
+  sunflower2: ['sunflower', {}, 40],
+  gerbera: ['daisy', { cols: C('#d94a7c', '#f0779c', '#fbb3c4'), dark: hex('#9c2856'), eye: C('#f0c25a', '#8a4a14'), n: 30 }, 26],
+  gerbera2: ['daisy', { cols: C('#e8792c', '#f79a4c', '#fdc68a'), dark: hex('#ab4712'), eye: C('#7a4322', '#35170b'), n: 30 }, 34],
+  corn: ['dahlia', { cols: C('#4f68bd', '#7c95dd', '#b9c9f4'), dark: hex('#33407f'), n: 60 }, 30],
+  dahlia2: ['dahlia', { cols: C('#7d4fae', '#a67cd0', '#d9bdf0'), dark: hex('#553080') }, 34],
+  anemone: ['peony', { cols: C('#6c62bb', '#948ade', '#c9c2f5'), dark: hex('#443a8c'), n: 9, stem: C('#4a3a66', '#1f1633') }, 22],
+  sakura: ['sakura', { cols: C('#ec8fa8', '#f9c3d0', '#fff0f2'), dark: hex('#cc6a88') }, 24],
   /* untuk buket */
   orange: ['peony', { cols: C('#d4754e', '#ec9c74', '#f9ccaa'), dark: hex('#a94f30'), n: 24 }, 42],
   lily3: ['lily', { cols: C('#eeb458', '#f8dc9e', '#fdf0cd'), dark: hex('#c98a3e'), stripe: hex('#eaa84e'), spots: hex('#b0703a') }, 40],

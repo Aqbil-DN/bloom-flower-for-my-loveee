@@ -83,7 +83,8 @@
   }
 
   /* gambar bunga jadi + versi kabur (dibuat dengan mengecilkan lalu membesarkan) */
-  const loadSet = (names) => Promise.all(names.map(async (n) => {
+  const loadSet = (names) => Promise.all(names.map((n) => (loaded[n] ||= loadOne(n))));
+  const loaded = {}, loadOne = async (n) => {
     const img = new Image();
     img.src = `assets/img/${n}.webp`;
     await img.decode();
@@ -95,7 +96,93 @@
     c.imageSmoothingQuality = 'high';
     c.drawImage(b, 0, 0, 128, 128);
     return { type: n.replace(/\d/, ''), img, soft };
-  }));
+  };
+
+  /* bunga meledak dari surat lalu jatuh ke bawah. Kecil dan cepat lewat, supaya suratnya tetap terbaca */
+  let flowers = null, stopPop = null;
+  window.popFlowers = async function (dialog) {
+    if (!flowers || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const set = await flowers.catch(() => null);
+    if (!set || !dialog.open) return;
+    stopPop && stopPop();
+    const cv = document.createElement('canvas');
+    cv.className = 'pop-canvas';
+    dialog.appendChild(cv);
+    /* popover: tampil di atas dialog tanpa ikut tergulir */
+    if (cv.showPopover) {
+      cv.popover = 'manual';
+      cv.showPopover();
+    }
+    const c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, small = W < 640;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    c.scale(dpr, dpr);
+    /* tiap jenis bunga dikecilkan sekali, dengan bayangan lembut */
+    const sprites = [...new Map(set.map((f) => [f.img.src, f.img])).values()].map((img) => {
+      const s = Object.assign(document.createElement('canvas'), { width: 220, height: 220 }), g = s.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.shadowColor = 'rgba(70,25,45,.35)';
+      g.shadowBlur = 9;
+      g.shadowOffsetY = 5;
+      g.drawImage(img, 12, 10, 196, 196);
+      return s;
+    }).sort(() => Math.random() - 0.5);
+    const PETAL = ['#f6b6c4', '#fbd257', '#c9b0ee', '#f79a4c', '#fff3e4', '#9db2ee', '#ef7f9d'], rnd = (a, b) => a + Math.random() * (b - a);
+    const G = H * 0.72, cx = W / 2, cy = H * 0.46, wide = Math.min(W * 0.5, 620), items = [];
+    /* tiga letupan: tengah, lalu kiri dan kanan */
+    [[0, 0, small ? 18 : 32], [0.3, -0.24, small ? 9 : 16], [0.5, 0.24, small ? 9 : 16]].forEach(([t0, off, n]) => {
+      for (let i = 0; i < n * 2; i++) {
+        const petal = i >= n, up = rnd(0.62, 1.12);
+        items.push({
+          t0: t0 + Math.random() * 0.16, x: cx + off * wide, y: cy, vx: rnd(-1, 1) * wide * 0.95, vy: -H * up * 0.76, rot: rnd(0, 6.28), spin: rnd(-3.4, 3.4), ph: rnd(0, 6.28),
+          s: petal ? rnd(9, 17) : rnd(small ? 34 : 44, small ? 66 : 92), img: petal ? null : sprites[items.length % sprites.length], col: PETAL[Math.floor(Math.random() * PETAL.length)], drag: petal ? 0.72 : 1
+        });
+      }
+    });
+    const start = performance.now();
+    let on = true;
+    const closed = () => { if (!dialog.open) stop(); };
+    const stop = (stopPop = () => {
+      if (!on) return;
+      on = false;
+      stopPop = null;
+      cv.remove();
+      dialog.removeEventListener('close', closed);
+    });
+    dialog.addEventListener('close', closed);
+    (function frame(now) {
+      if (!on) return;
+      const t = Math.max(0, (now - start) / 1000);
+      let alive = false;
+      c.clearRect(0, 0, W, H);
+      for (const q of items) {
+        const u = t - q.t0;
+        if (u < 0) { alive = true; continue; }
+        /* meluncur cepat lalu melambat ke samping, jatuh oleh gravitasi */
+        const x = q.x + q.vx * (1 - Math.exp(-1.5 * u)) + Math.sin(u * 2.2 + q.ph) * (q.img ? 7 : 20), y = q.y + q.vy * u + 0.5 * G * u * u * q.drag;
+        if (y > H + q.s) continue;
+        alive = true;
+        const s = q.s * Math.min(1, 0.25 + u * 3.2);
+        c.save();
+        c.globalAlpha = Math.min(1, u * 7);
+        c.translate(x, y);
+        c.rotate(q.rot + q.spin * u);
+        c.scale(1, q.img ? 0.82 + 0.18 * Math.cos(u * 2.6 + q.ph) : Math.cos(u * 5 + q.ph));
+        if (q.img) c.drawImage(q.img, -s / 2, -s / 2, s, s);
+        else {
+          c.fillStyle = q.col;
+          c.beginPath();
+          c.moveTo(0, -s);
+          c.bezierCurveTo(s * 0.9, -s * 0.5, s * 0.6, s * 0.7, 0, s);
+          c.bezierCurveTo(-s * 0.6, s * 0.7, -s * 0.9, -s * 0.5, 0, -s);
+          c.fill();
+        }
+        c.restore();
+      }
+      if (alive && t < 9) requestAnimationFrame(frame);
+      else stop();
+    })(start);
+  };
 
   /* opts: images atau palette, size(), onOpen (saat diketuk), onReveal (halaman tampil) */
   window.startGift = function ({ palette, images, size, onOpen, onReveal, ...look }) {
@@ -105,6 +192,7 @@
     document.body.appendChild(intro);
     document.body.classList.add('locked');
     const ready = images ? loadSet(images) : Flowers.makeSet(palette, 380);
+    if (images) flowers = ready;
     const btn = intro.querySelector('button');
     const reveal = () => {
       intro.remove();

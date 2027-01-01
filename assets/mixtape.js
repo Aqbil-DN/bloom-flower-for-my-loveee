@@ -68,7 +68,7 @@
     opened = true;
   }
   if (d.locked) {
-    const show = () => { $('surat').showModal(); $('surat').scrollTop = 0; };
+    const show = () => { $('surat').showModal(); $('surat').scrollTop = 0; popFlowers($('surat')); };
     const ask = () => {
       if (opened) return show();
       load().catch(() => {});
@@ -363,7 +363,8 @@
   cassette();
 
   startGift({
-    images: ['rose1', 'rose2', 'rose3', 'bigpink', 'white1', 'white2', 'white1', 'magnolia', 'magnolia', 'lily1', 'lily1', 'lily2', 'plum1', 'plum2', 'rose1', 'rose3', 'lily2', 'hyd1', 'red'],
+    /* nama yang ditulis lebih dari sekali muncul lebih sering */
+    images: ['sunflower', 'sunflower', 'sunflower2', 'sunflower2', 'gerbera', 'gerbera', 'gerbera2', 'daisy', 'daisy', 'sakura', 'sakura', 'anemone', 'anemone', 'corn', 'corn', 'dahlia2', 'dahlia2', 'orange', 'lily3', 'lily1', 'lily2', 'rose1', 'rose2', 'rose3', 'bigpink', 'white1', 'white2', 'magnolia', 'plum1', 'hyd1', 'hyd2', 'red'],
     size: () => Math.max(210, Math.min(400, innerWidth * 0.245)),
     density: 0.34,
     sway: 0.75,
