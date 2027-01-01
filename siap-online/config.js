@@ -34,9 +34,9 @@ const GIFTS = {
     /* lagu pertama = lagu utama. theme: senja, peach, atau madu (warna halaman saat lagu diputar)
        id lagu: bagian setelah /track/ (Spotify) atau setelah v= (YouTube) */
     tracks: [
-      { title: "Someone i'll wait", artist: 'Mhir', source: 'youtube', id: 'mUAgO-dwDmI', theme: 'senja', photo: 'assets/foto/lagu1.jpg' },
-      { title: 'peach eyes', artist: 'wave to earth', source: 'youtube', id: 'Q-UZygeboOc', theme: 'peach', photo: 'assets/foto/lagu2.jpg' },
-      { title: 'honey', artist: 'boy pablo', source: 'youtube', id: 'glVIdLeLmvo', theme: 'madu', photo: 'assets/foto/lagu3.jpg' }
+      { title: "Someone i'll wait", artist: 'Mhir', source: 'youtube', id: 'mUAgO-dwDmI', theme: 'senja', photo: 'assets/foto/lagu1.webp' },
+      { title: 'peach eyes', artist: 'wave to earth', source: 'youtube', id: 'Q-UZygeboOc', theme: 'peach', photo: 'assets/foto/lagu2.webp' },
+      { title: 'honey', artist: 'boy pablo', source: 'youtube', id: 'glVIdLeLmvo', theme: 'madu', photo: 'assets/foto/lagu3.webp' }
     ]
   }
 };

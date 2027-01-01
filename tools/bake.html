@@ -13,7 +13,10 @@
   envs.forEach((e) => { e.style.cssText = 'width:640px;background:#f0e7d4'; document.body.append(e); });
   if (!location.search.includes('save')) return (document.title = 'done');
   const post = (name, c, type, q) => new Promise((f) => c.toBlob((b) => fetch('http://localhost:5299/' + name, { method: 'POST', body: new Blob([b]) }).then(f), type, q));
-  await post('room.jpg', cv, 'image/jpeg', 0.88);
+  const room = Object.assign(document.createElement('canvas'), { width: 1920, height: 1085 }), rc = room.getContext('2d');
+  rc.imageSmoothingQuality = 'high';
+  rc.drawImage(cv, 0, 0, 1920, 1085);
+  await post('room.webp', room, 'image/webp', 0.84);
   await post('envclosed.webp', envs[0], 'image/webp', 0.92);
   await post('envopen.webp', envs[1], 'image/webp', 0.92);
   const names = 'rose1 rose2 rose3 bigpink white1 white2 red lily1 lily2 magnolia plum1 plum2 hyd1 hyd2 sunflower sunflower2 gerbera gerbera2 corn dahlia2 anemone sakura daisy orange lily3 bouquet patch sprig bow'.split(' ');

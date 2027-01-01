@@ -3,5 +3,16 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "siap-online"
+  "outputDirectory": "siap-online",
+  "headers": [
+    {
+      "source": "/assets/(img|foto)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ]
 }

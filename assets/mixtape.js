@@ -32,7 +32,7 @@
   /* foto dan surat dikunci (AES-GCM); kata sandinya tidak disimpan di web ini */
   let opened = false, loading;
   const load = () => (loading ||= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src: d.locked, onload: ok, onerror: no })))
-    .then(() => Uint8Array.from(atob(window.KUNCI), (c) => c.charCodeAt(0)))
+    .then(async () => new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${window.KUNCI}`)).arrayBuffer()))
     .catch((e) => { loading = null; throw e; }));
   async function unlock(pin) {
     const file = await load();
@@ -45,6 +45,15 @@
     const [photo, me] = x.sizes.map((n) => URL.createObjectURL(new Blob([raw.slice(at, (at += n))])));
     return { ...x, photo, me };
   }
+  /* kunci dihitung begitu 4 angkanya lengkap, jadi saat Open ditekan hampir langsung terbuka */
+  let early = {};
+  const tryPin = (pin) => {
+    if (early.pin !== pin) {
+      early = { pin, x: unlock(pin) };
+      early.x.catch(() => { early = {}; });
+    }
+    return early.x;
+  };
   function fill(x) {
     d.photo = x.photo;
     d.photoCaption = x.caption;
@@ -68,7 +77,7 @@
     opened = true;
   }
   if (d.locked) {
-    const show = () => { $('surat').showModal(); $('surat').scrollTop = 0; popFlowers($('surat')); };
+    const show = () => { document.body.classList.add('reading'); $('surat').showModal(); $('surat').scrollTop = 0; popFlowers($('surat')); };
     const ask = () => {
       if (opened) return show();
       load().catch(() => {});
@@ -79,14 +88,20 @@
     $('secret').hidden = $('read').hidden = false;
     $('secret').onclick = $('read').onclick = ask;
     $('gclose').onclick = () => $('gate').close();
-    $('pin').oninput = () => { $('gmsg').textContent = ''; };
+    $('pin').oninput = () => {
+      $('gmsg').textContent = '';
+      if (/^\d{4}$/.test($('pin').value)) tryPin($('pin').value).catch(() => {});
+    };
     $('gform').onsubmit = async (e) => {
       e.preventDefault();
       $('gopen').disabled = true;
       $('gopen').textContent = 'Opening…';
       try {
-        const x = await unlock($('pin').value);
+        const x = await tryPin($('pin').value);
         if (x) {
+          /* foto diurai dulu supaya suratnya muncul tanpa tersendat */
+          await Promise.all([x.photo, x.me].map((src) => Object.assign(new Image(), { src }).decode().catch(() => {})));
+          early = {};
           fill(x);
           $('gate').close();
           show();
@@ -105,6 +120,9 @@
       if ($('gate').open) $('pin').focus();
     };
     $('sclose').onclick = () => $('surat').close();
+    $('surat').addEventListener('close', () => { if (!$('surat').open) document.body.classList.remove('reading'); });
+    /* berkas surat (terkunci) mulai diunduh saat bagian surat mulai terlihat */
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load().catch(() => {}); } }).observe($('secret'));
     for (const m of [$('surat'), $('gate')]) m.addEventListener('click', (e) => e.target === m && m.close());
   } else document.body.classList.add('solo');
 
@@ -221,6 +239,7 @@
     paint('Starting');
     clearTimeout(waitTimer);
     waitTimer = setTimeout(() => { waitTimer = null; unavailable(i); }, 12000);
+    loadPlayers();
     if (players[i]) players[i].play();
   }
   d.tracks.forEach((t, i) => {
@@ -231,7 +250,7 @@
     a.target = '_blank';
     a.rel = 'noopener';
     a.setAttribute('aria-label', `Open ${t.title} by ${t.artist} on ${t.source === 'youtube' ? 'YouTube' : 'Spotify'}`);
-    a.innerHTML = `<span class="fr-pic">${d.solo || !t.photo ? '<img src="assets/img/rose1.webp" alt=""><img src="assets/img/magnolia.webp" alt="">' : `<img class="real" src="${t.photo}" alt="">`}</span><span class="fr-cap"><span><b></b><small></small></span><em>${PLAY}listen</em></span>${Stickers.on(themeOf(i))}<span class="notes" aria-hidden="true"><i style="--x:22%;--w:0s">♪</i><i style="--x:52%;--w:-.9s">♫</i><i style="--x:78%;--w:-1.7s">♪</i></span>`;
+    a.innerHTML = `<span class="fr-pic">${d.solo || !t.photo ? '<img src="assets/img/rose1.webp" alt=""><img src="assets/img/magnolia.webp" alt="">' : `<img class="real" data-src="${t.photo}" alt="">`}</span><span class="fr-cap"><span><b></b><small></small></span><em>${PLAY}listen</em></span>${Stickers.on(themeOf(i))}<span class="notes" aria-hidden="true"><i style="--x:22%;--w:0s">♪</i><i style="--x:52%;--w:-.9s">♫</i><i style="--x:78%;--w:-1.7s">♪</i></span>`;
     a.querySelector('b').textContent = t.title;
     a.querySelector('small').textContent = t.artist;
     a.addEventListener('click', () => { if (current >= 0 && playing) toggle(current); });
@@ -371,7 +390,19 @@
     waitTap: true,
     onOpen() {
       $('dock').hidden = $('help').hidden = false;
-      loadPlayers();
+    },
+    onWarm() {
+      document.querySelectorAll('#film img[data-src]').forEach((i) => { i.src = i.dataset.src; });
+      document.fonts.load('500 20px Caveat').catch(() => {});
+    },
+    /* pemutar YouTube berat, jadi dimuat setelah bunganya habis */
+    onDone() {
+      setTimeout(loadPlayers, 300);
+      /* huruf dan emoji surat disiapkan sekarang, supaya suratnya nanti terbuka tanpa jeda */
+      const w = Object.assign(document.createElement('div'), { className: 's-text warmup', innerHTML: '<p>Aa Bb, 290 😄🥰😘💜🙏</p>' });
+      w.setAttribute('aria-hidden', 'true');
+      document.body.append(w);
+      setTimeout(() => w.remove(), 4000);
     }
   });
 })();

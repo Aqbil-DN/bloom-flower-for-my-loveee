@@ -4,7 +4,9 @@ const root = path.join(__dirname, '..'), out = path.join(root, 'siap-online');
 /* hanya berkas ini yang ikut; folder rahasia/ tidak pernah disalin */
 const FILES = { 'mixtape.html': 'index.html', 'config.js': 'config.js', 'assets/voice.wav': 'assets/voice.wav' };
 for (const f of ['style.css', 'mixtape.css', 'mixtape.js', 'bloom.js', 'flowers.js', 'stickers.js', 'kunci.js']) FILES['assets/' + f] = 'assets/' + f;
-for (const d of ['img', 'foto']) for (const f of fs.readdirSync(path.join(root, 'assets', d))) FILES[`assets/${d}/${f}`] = `assets/${d}/${f}`;
+/* foto asli (.jpg) tetap di laptop, yang online versi ringannya (.webp) */
+for (const d of ['img', 'foto']) for (const f of fs.readdirSync(path.join(root, 'assets', d)).filter((f) => f.endsWith('.webp'))) FILES[`assets/${d}/${f}`] = `assets/${d}/${f}`;
+fs.rmSync(path.join(out, 'assets'), { recursive: true, force: true });
 for (const [a, b] of Object.entries(FILES)) {
   fs.mkdirSync(path.dirname(path.join(out, b)), { recursive: true });
   fs.copyFileSync(path.join(root, a), path.join(out, b));
