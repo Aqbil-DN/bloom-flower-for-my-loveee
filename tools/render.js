@@ -125,9 +125,9 @@ class Scene {
       this.put(i, z, lit, dark, 0.5 + 0.5 * (dx * LIGHT[0] + dy * LIGHT[1] + nz * LIGHT[2]));
     }
   }
-  tube(pts, r, lit, dark) {
+  tube(pts, r, lit, dark, step = 0.35) {
     for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i], b = pts[i + 1], n = Math.max(2, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / (r * 0.35)));
+      const a = pts[i], b = pts[i + 1], n = Math.max(2, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / (r * step)));
       for (let k = 0; k < n; k++) { const t = k / n; this.ball([lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], r, lit, dark); }
     }
   }
@@ -409,43 +409,97 @@ function make(name, size = 420) {
   return (cache[name] = sc.finish({ seed: Math.abs(seed) % 97, paint: 3 }));
 }
 
-/* ---------- buket kertas kraft bertali rami ---------- */
+/* ---------- buket bulat: kertas berlapis, pita satin ---------- */
 function bouquet() {
-  const w = 620, h = 1240, dst = img(w, h);
-  const kraft = (u, v, s, inner) => {
-    const f = noise2(u * 5, v * 7, s) * 0.5 + noise2(u * 40, v * 70, s + 1) * 0.16, c = mix(hex('#d8b083'), hex('#ecd0a6'), clamp(0.5 + f));
-    return [inner ? mix(c, hex('#a97d50'), 0.25) : c, hex('#94683e'), f * 0.06];
+  /* koordinat bunga ditulis untuk kanvas 1040 lebar, lalu digeser OX/OY */
+  const w = 1160, h = 1340, OX = 60, OY = 90, dst = img(w, h), r = rng(21), WAIST = -1.42;
+  const paper = (lo, hi, dk) => (u, v, s, ex = 0) => {
+    const f = noise2(u * 5, v * 7, s) * 0.5 + noise2(u * 40, v * 70, s + 1) * 0.14;
+    return [mix(hex(lo), hex(hi), clamp(0.5 + f)), hex(dk), f * 0.05 + ex];
   };
-  /* penampang: kerucut ramping yang terus mengecil sampai bawah */
-  const rad = (y) => (y > -0.44 ? lerp(0.44, 0.8, Math.pow(clamp((y + 0.44) / 1.55, 0, 1.3), 0.95)) : lerp(0.44, 0.23, (-0.44 - y) / 1.76));
-  const wrap = (a0, a1, top, s, dz = 0) => (u, v) => {
-    const a = lerp(a0, a1, u) * D, fold = 1 + 0.05 * Math.sin(a * 6 + s) * (1 - Math.abs(v - 0.3)) + 0.03 * noise1(u * 7, s), y = lerp(top(u), -2.2 + 0.02 * noise1(u * 6, s + 4), v), R = rad(y) * fold;
-    return [Math.sin(a) * R, y, Math.cos(a) * R * 0.55 + dz];
-  };
-  const full = (draw, sh) => {
-    const sc = new Scene(w, h, 225, 2, M.id, 60);
+  const kraft = paper('#d9b184', '#edd2a9', '#8f643c'), cream = paper('#f6e6d8', '#fffaf2', '#c79f8d'), blush = paper('#efb9bd', '#fbdcd8', '#b06a7c');
+  const full = (draw, sh, ao = 0.8) => {
+    const sc = new Scene(w, h, 225, 2, M.id, OY - (h - 1240) / 2);
     draw(sc);
-    const im = sc.finish({ ao: 0.8, seed: 9 }), d = dst.data, q = im.data;
-    if (sh) for (let y = 14; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; let a = 0; for (let k = 2; k < 14; k += 3) a += q[(Math.min(h - 1, y + k) * w + x) * 4 + 3] / 1020; if (d[o + 3] && a) { const m = 1 - a * sh; d[o] *= m; d[o + 1] *= m; d[o + 2] *= m; } }
+    const im = sc.finish({ ao, seed: 9 }), d = dst.data, q = im.data;
+    if (sh) for (let y = 26; y < h; y++) for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      if (!d[o + 3]) continue;
+      let a = 0;
+      for (let k = 1; k < 27; k++) a += (q[(Math.min(h - 1, y + k) * w + x) * 4 + 3] / 255) * (27 - k) / 351;
+      if (a) { const m = 1 - a * sh; d[o] *= m; d[o + 1] *= m; d[o + 2] *= m; }
+    }
     for (let i = 0; i < d.length; i += 4) { const A = q[i + 3] / 255, B = d[i + 3] / 255, O = A + B * (1 - A); if (!A) continue; for (let t = 0; t < 3; t++) d[i + t] = (q[i + t] * A + d[i + t] * B * (1 - A)) / O; d[i + 3] = O * 255; }
   };
-  full((sc) => sc.surf(wrap(-88, 88, (u) => 1.05 + 0.3 * Math.sin(u * Math.PI) + 0.05 * noise1(u * 9, 3), 2, -0.9), (u, v) => kraft(u, v, 4, true), 60, 60, (u, v) => v < 0.5));
-  const L = (n, x, y, s, a) => paste(dst, make(n), x, y, s, a, 0.35);
-  [['leaf', 118, 540, 190, 0.25], ['leaf', 508, 500, 200, 2.7], ['leaf', 460, 640, 170, 2.45], ['leaf', 560, 330, 120, 0.6]].forEach((q) => L(...q));
-  [['bigpink', 372, 190, 230, 0.4], ['leaf', 300, 330, 150, 2], ['orange', 474, 292, 300, 0.12], ['sunflower', 178, 392, 300, 0], ['carn', 254, 194, 350, -0.1], ['leaf', 236, 332, 140, 0.35], ['lily3', 402, 400, 300, 0.15], ['leaf', 318, 392, 150, 2.6]].forEach((q) => L(...q));
+  /* lembar belakang: kipas berlipit dari ikatan ke atas */
+  const fan = (a0, a1, len, pl, s, z) => (u, v) => {
+    const a = lerp(a0, a1, u) * D, R = v * (len(u) + 0.05 * noise1(u * 11, s)), fold = Math.asin(Math.sin(u * pl + s)) / 1.57;
+    return [Math.sin(a) * R, WAIST + Math.cos(a) * R, z + fold * 0.13 * v];
+  };
+  const bump = (u, k) => Math.sin(Math.PI * u) * k;
   full((sc) => {
-    sc.surf(wrap(-96, 40, (u) => 1.18 - 0.42 * u * u + 0.03 * noise1(u * 8, 1), 1), (u, v) => kraft(u, v, 7), 60, 90);
-    sc.surf(wrap(-18, 98, (u) => 0.78 + 0.42 * Math.pow(u, 0.8) + 0.03 * noise1(u * 8, 2), 5, 0.05), (u, v) => { const k = kraft(u, v, 11), e = Math.exp(-u * 60) * 0.35; return [k[0], k[1], k[2] + e]; }, 60, 90);
-    const T = C('#c49a62', '#6e4a22');
-    for (let k = 0; k < 4; k++) { const P = []; for (let i = 0; i <= 24; i++) { const a = lerp(-95, 95, i / 24) * D; P.push([Math.sin(a) * 0.475, -0.42 - k * 0.026 + 0.016 * Math.sin(i * 0.5 + k), Math.cos(a) * 0.29 + 0.03]); } sc.tube(P, 0.013, ...T); }
-    const loop = (s, rx, ry) => { const P = []; for (let i = 0; i <= 30; i++) { const t = (i / 30) * Math.PI; P.push([s * Math.sin(t) * rx + s * 0.02, -0.46 + Math.sin(t * 2) * ry + Math.sin(t) * 0.04, 0.4]); } sc.tube(P, 0.015, ...T); };
-    loop(-1, 0.53, 0.14); loop(1, 0.53, 0.14); loop(-1, 0.44, 0.1);
-    sc.tube([[0, -0.46, 0.41], [-0.06, -0.66, 0.41], [-0.18, -0.86, 0.4], [-0.24, -1.12, 0.38]], 0.014, ...T);
-    sc.tube([[0, -0.46, 0.41], [0.1, -0.64, 0.41], [0.26, -0.84, 0.4], [0.35, -1.16, 0.36]], 0.014, ...T);
-    sc.ball([0, -0.46, 0.41], 0.036, ...T);
-    /* lipatan ujung bawah */
-    sc.surf((u, v) => [(u - 0.5) * 0.44 * v, -1.92 - 0.27 * v, 0.2 + 0.05 * (1 - v)], (u, v) => { const k = kraft(u, v, 14); return [k[0], k[1], k[2] - 0.1]; }, 16, 16);
-  }, 0.35);
+    sc.surf(fan(-39, 39, (u) => 3.62 + bump(u, 0.62), 34, 1, -1.5), (u, v) => cream(u, v, 3), 150, 40);
+    sc.surf(fan(-37, 37, (u) => 3.42 + bump(u, 0.6), 27, 2.2, -1.15), (u, v) => blush(u, v, 5), 130, 40);
+  }, 0, 0.9);
+  /* tangkai di bawah ikatan */
+  full((sc) => {
+    for (let i = 0; i < 17; i++) { const t = (i / 16) * 2 - 1, g = mix(hex('#6f9152'), hex('#9ab873'), r()); sc.tube([[t * 0.16, WAIST + 0.1, -0.1 + r() * 0.2], [t * 0.34, WAIST - 0.6, r() * 0.2], [t * 0.56 + (r() - 0.5) * 0.06, -2.5 - r() * 0.13, r() * 0.2]], 0.036 + r() * 0.012, g, hex('#38552c'), 0.1); }
+  }, 0);
+  const L = (n, x, y, s, a = 0, sh = 0.42) => paste(dst, make(n), x + OX, y + OY, s, a, sh);
+  /* bunga kabut: titik putih kecil di ujung ranting halus */
+  const mist = (x, y, ang, len) => {
+    const sc = new Scene(260, 260, 110, 2), q = rng((x * 7 + y) | 0);
+    for (let i = 0; i < 11; i++) {
+      const a = (q() - 0.5) * 1.5, R = 0.5 + q() * 0.6, p = [Math.sin(a) * R, Math.cos(a) * R - 0.2, q() * 0.2];
+      sc.tube([[0, -1.1, 0], [p[0] * 0.35, p[1] * 0.3 - 0.35, 0], p], 0.009, ...C('#a9bd86', '#5f7748'));
+      for (let k = 0; k < 4; k++) sc.ball([p[0] + (q() - 0.5) * 0.13, p[1] + (q() - 0.5) * 0.13, p[2] + 0.04], 0.042, ...C('#ffffff', '#cdbfc8'));
+    }
+    paste(dst, sc.finish({}), x + OX, y + OY, len, ang, 0.2);
+  };
+  /* daun dan ranting mengintip di tepi */
+  for (const [n, x, y, s, a] of [['euca', 120, 300, 190, 2.75], ['euca', 92, 392, 170, 3.05], ['leaf', 148, 500, 220, 2.95], ['leaf', 206, 158, 220, 2.35], ['euca', 300, 92, 180, 2.0], ['leaf', 410, 62, 190, 1.75], ['euca', 560, 48, 170, 1.45], ['leaf', 668, 76, 200, 1.2], ['euca', 772, 118, 190, 0.95], ['leaf', 858, 196, 220, 0.7], ['euca', 930, 308, 190, 0.35], ['leaf', 918, 420, 220, 0.1], ['euca', 900, 512, 180, -0.15]]) L(n, x, y, s, -a, 0.2);
+  for (const q of [[150, 214, -0.85, 210], [352, 66, -0.3, 210], [498, 40, 0, 190], [724, 74, 0.45, 210], [884, 236, 0.9, 210], [106, 446, -1.3, 180], [936, 468, 1.35, 180]]) mist(...q);
+  /* kubah bunga: dari baris belakang ke depan, miringnya mengikuti arah keluar */
+  const F = [
+    ['hyd1', 268, 190, 250], ['rose2', 408, 132, 250], ['dahlia2', 540, 106, 260], ['white1', 672, 140, 260], ['hyd2', 800, 212, 240],
+    ['gerbera', 186, 300, 250], ['lily1', 878, 320, 280], ['orange', 332, 262, 280], ['daisy', 470, 226, 240], ['rose1', 604, 232, 260], ['gerbera2', 744, 298, 250],
+    ['white2', 176, 424, 270], ['corn', 300, 376, 230], ['sakura', 862, 440, 240], ['anemone', 818, 386, 220],
+    ['sunflower', 430, 356, 330], ['bigpink', 612, 372, 300], ['daisy', 730, 420, 230], ['lily3', 262, 500, 280],
+    ['rose3', 376, 500, 270], ['dahlia2', 808, 496, 210], ['sunflower2', 700, 516, 300], ['carn', 536, 500, 290], ['gerbera', 356, 590, 210], ['white1', 446, 620, 250], ['plum1', 644, 612, 230], ['corn', 560, 660, 190], ['tiny1', 704, 634, 120]
+  ];
+  F.forEach(([n, x, y, s], i) => {
+    L(n, x, y, s, clamp((x - 520) / 560, -0.7, 0.7) + (r() - 0.5) * 0.25);
+    /* daun kecil di sela bunga */
+    if (i % 3 === 1) L('leaf', x + (x < 520 ? -1 : 1) * s * 0.3, y + s * 0.36, 130, (x < 520 ? 0.5 : 2.6) + r() * 0.3, 0.3);
+  });
+  for (const [n, x, y, s] of [['tiny1', 352, 190, 110], ['tiny2', 690, 226, 104], ['tiny1', 236, 336, 100], ['tiny2', 520, 304, 96], ['tiny1', 790, 470, 110], ['tiny2', 322, 444, 104], ['tiny1', 622, 480, 96], ['tiny2', 462, 548, 92]]) L(n, x, y, s, r() * 6);
+  /* kertas depan: dua lembar bersilang, leher berbentuk V */
+  const rad = (y) => lerp(0.3, 1.9, Math.pow(clamp((y - WAIST) / 2.5, 0, 1.2), 0.7));
+  const sheet = (a0, a1, top, pl, s, dz) => (u, v) => {
+    const a = lerp(a0, a1, u) * D, y = lerp(top(u) + 0.025 * noise1(u * 9, s), WAIST, v), R = rad(y) * (1 + 0.075 * (Math.asin(Math.sin(u * pl + s)) / 1.57) * (0.35 + 0.65 * (1 - v)));
+    return [Math.sin(a) * R, y, Math.cos(a) * R * 0.5 + dz];
+  };
+  const edge = (fn) => (u, v, s) => { const k = fn(u, v, s); return [k[0], k[1], k[2] + 0.16 * Math.exp(-v * 55)]; };
+  full((sc) => {
+    sc.surf(sheet(-97, 26, (u) => lerp(0.86, -0.62, Math.pow(u, 1.25)), 15, 0.6, -0.05), (u, v) => edge(blush)(u, v, 8), 90, 90);
+    sc.surf(sheet(-26, 97, (u) => lerp(-0.62, 0.86, Math.pow(u, 0.8)), 15, 2.4, 0), (u, v) => edge(blush)(u, v, 12), 90, 90);
+  }, 0.42);
+  full((sc) => {
+    sc.surf(sheet(-96, 34, (u) => lerp(0.56, -0.95, Math.pow(u, 1.2)), 13, 1.5, 0.05), (u, v) => edge(kraft)(u, v, 7), 90, 90);
+    sc.surf(sheet(-30, 96, (u) => lerp(-0.9, 0.56, Math.pow(u, 0.84)), 13, 3.1, 0.1), (u, v) => { const k = edge(kraft)(u, v, 11); return [k[0], k[1], k[2] + 0.2 * Math.exp(-u * 60)]; }, 90, 90);
+    /* rok kertas pendek di bawah ikatan */
+    sc.surf((u, v) => { const a = lerp(-95, 95, u) * D, R = lerp(0.3, 0.66, Math.pow(v, 0.8)) * (1 + 0.09 * (Math.asin(Math.sin(u * 24)) / 1.57) * v); return [Math.sin(a) * R, WAIST - v * (0.56 + 0.07 * Math.sin(u * 7 + 1)), Math.cos(a) * R * 0.5]; }, (u, v) => kraft(u, v, 15), 90, 30);
+  }, 0.4);
+  /* pita satin */
+  full((sc) => {
+    const silk = (u, v, k = 0) => [mix(hex('#c94f7d'), hex('#ee9db6'), clamp(0.5 + 0.5 * Math.sin(u * 7 + v * 3 + k))), hex('#7f2149'), 0.03 * Math.sin(u * 23 + v * 5)];
+    sc.surf((u, v) => { const a = lerp(-95, 95, u) * D; return [Math.sin(a) * 0.335, WAIST + 0.1 - v * 0.2 + 0.015 * Math.sin(u * 9), Math.cos(a) * 0.2 + 0.1]; }, (u, v) => silk(v * 0.6, u), 40, 8);
+    for (const s of [-1, 1]) {
+      sc.surf((u, v) => { const t = v * 1.9; const W = lerp(0.07, 0.15, v); return [s * (0.05 + 0.34 * Math.sin(t * 0.75) + v * 0.12) + (u - 0.5) * W * 2, WAIST - 0.02 - v * 1.02 + (u - 0.5) * s * 0.16 - (Math.abs(u - 0.5) * 2 - 1) * -0.1 * Math.pow(v, 12), 0.34 + 0.07 * Math.sin(v * 7 + s)]; }, (u, v) => silk(u * 0.7, v, s), 14, 50);
+      sc.surf((u, v) => { const t = v * Math.PI, W = lerp(0.06, 0.25, Math.sin(t) ** 1.3); const q = Math.sin(t); return [s * (q * 0.6 + q ** 3 * 0.17 * Math.cos((u - 0.5) * 3)), WAIST + 0.01 + q ** 2 * 0.15 + (v < 0.5 ? 0.05 : -0.03) * q * (1 - q) * 4 + (u - 0.5) * W * 2, 0.4 + (v < 0.5 ? -1 : 1) * Math.sin(t) * 0.16 + 0.03 * Math.cos(u * 9) * (1 - Math.sin(t))]; }, (u, v) => silk(u, v * 1.5, s * 2), 24, 60);
+    }
+    sc.surf((u, v) => { const a = (u - 0.5) * 2.7; return [Math.sin(a) * 0.12, WAIST + 0.01 + (v - 0.5) * 0.25, 0.56 + Math.cos(a) * 0.09]; }, (u, v) => silk(u, v * 0.4, 1), 16, 10);
+  }, 0.38);
   return dst;
 }
 
@@ -496,6 +550,6 @@ function bow() {
 }
 
 /* ---------- jalankan ---------- */
-const extra = { bouquet, patch, sprig: sprigSticker, bow };
+const extra = { bouquet2: bouquet, patch, sprig: sprigSticker, bow };
 for (const n of Object.keys(SETS)) if (!ONLY || ONLY.split(',').includes(n)) save(n, make(n));
 for (const n of Object.keys(extra)) if (!ONLY || ONLY.split(',').includes(n)) save(n, extra[n]());

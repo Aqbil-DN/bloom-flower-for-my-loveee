@@ -83,6 +83,17 @@ body.t-madu{--ff:hue-rotate(20deg) saturate(1.35) brightness(1.03);--paper:#fff8
 .f4{width:29%;bottom:11%;left:-7%}
 .f5{width:25%;bottom:1%;left:10%;transform:rotate(-24deg)}
 .f6{width:20%;bottom:1%;left:-7%;transform:rotate(30deg)}
+/* angin: bunga bergoyang dari tangkainya. --g sudut, --tx/--ty geser ujungnya, --d lama, --w giliran kena angin (kiri dulu) */
+.fl{animation:angin var(--d) ease-in-out var(--w) infinite,lentur calc(var(--d)*.37) ease-in-out var(--w) infinite alternate}
+.locked .fl{animation-play-state:paused}
+.f1{--g:7deg;--tx:5%;--ty:1%;--d:9.5s;--w:-.5s}
+.f2{--g:5deg;--tx:1.500%;--ty:4%;--d:10.5s;--w:-9.8s}
+.f3{--g:4.500deg;--tx:1%;--ty:3.500%;--d:11.5s;--w:-10.4s}
+.f4{--g:-5deg;--tx:2%;--ty:-3.500%;--d:10s;--w:-1.4s}
+.f5{--g:-6deg;--tx:3.500%;--ty:-2%;--d:8.8s;--w:-1s}
+.f6{--g:-10deg;--tx:4%;--ty:-4%;--d:8.2s;--w:-1.8s}
+@keyframes angin{0%{rotate:calc(var(--g)*-0.2);translate:calc(var(--tx)*-0.2) calc(var(--ty)*-0.2)}18%{rotate:calc(var(--g)*1);translate:calc(var(--tx)*1) calc(var(--ty)*1)}26%{rotate:calc(var(--g)*0.55);translate:calc(var(--tx)*0.55) calc(var(--ty)*0.55)}34%{rotate:calc(var(--g)*0.9);translate:calc(var(--tx)*0.9) calc(var(--ty)*0.9)}50%{rotate:calc(var(--g)*-0.35);translate:calc(var(--tx)*-0.35) calc(var(--ty)*-0.35)}62%{rotate:calc(var(--g)*0.2);translate:calc(var(--tx)*0.2) calc(var(--ty)*0.2)}72%{rotate:calc(var(--g)*-0.1);translate:calc(var(--tx)*-0.1) calc(var(--ty)*-0.1)}84%{rotate:calc(var(--g)*0.45);translate:calc(var(--tx)*0.45) calc(var(--ty)*0.45)}100%{rotate:calc(var(--g)*-0.2);translate:calc(var(--tx)*-0.2) calc(var(--ty)*-0.2)}}
+@keyframes lentur{from{scale:1.012 .988}to{scale:.985 1.015}}
 .note{position:absolute;right:1%;bottom:-3%;width:min(268px,48%);padding:24px 22px 22px;background:var(--note);transform:rotate(4deg);box-shadow:0 12px 24px rgba(40,15,40,.26)}
 .note::before{content:'';position:absolute;top:-13px;left:32%;width:92px;height:26px;transform:rotate(-4deg);background:repeating-linear-gradient(115deg,rgba(255,255,255,.5) 0 5px,transparent 0 12px),color-mix(in srgb,var(--second) 60%,transparent)}
 .note h2{margin:0 0 7px;font:600 15px var(--serif)}
@@ -110,8 +121,8 @@ body.t-madu{--ff:hue-rotate(20deg) saturate(1.35) brightness(1.03);--paper:#fff8
 .s-pol b{display:block;padding:11px 17% 3px 0;white-space:nowrap;font:700 25px/1 'Caveat',cursive;color:var(--ink)}
 .s-pol i{position:absolute;top:-13px;left:31%;width:40%;height:27px;transform:rotate(-3deg);background:repeating-linear-gradient(115deg,rgba(255,255,255,.5) 0 5px,transparent 0 12px),color-mix(in srgb,var(--accent) 62%,transparent)}
 .s-bow2{position:absolute;right:-6%;bottom:17%;width:25%;transform:rotate(12deg);filter:drop-shadow(0 4px 5px rgba(60,20,30,.3))}
-.arch{position:relative;padding:44px 20px 22px;border-radius:300px 300px 26px 26px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--second) 72%,#fff),var(--second) 72%);color:#fffaf5;text-align:center;box-shadow:inset 0 0 0 9px color-mix(in srgb,var(--second) 62%,#fff),0 16px 34px rgba(50,20,40,.22)}
-.arch>img{display:block;height:clamp(270px,25vw,340px);margin:0 auto;filter:drop-shadow(0 12px 14px rgba(20,5,25,.4));transform-origin:50% 95%;animation:sway 6s ease-in-out infinite}
+.arch{position:relative;padding:40px 20px 22px;border-radius:300px 300px 26px 26px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--second) 72%,#fff),var(--second) 72%);color:#fffaf5;text-align:center;box-shadow:inset 0 0 0 9px color-mix(in srgb,var(--second) 62%,#fff),0 16px 34px rgba(50,20,40,.22)}
+.arch>img{display:block;width:min(100%,370px);height:auto;margin:0 auto;filter:drop-shadow(0 12px 14px rgba(20,5,25,.4));transform-origin:50% 95%;animation:sway 6s ease-in-out infinite}
 .arch h3{margin:12px 0 16px;font:700 32px/1 var(--script)}
 .arch .voice{margin:0;color:var(--ink);text-align:left;background:var(--paper);box-shadow:none;padding:12px 14px}
 .voice button{width:42px;height:42px;background:var(--accent);color:var(--paper)}
